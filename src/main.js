@@ -4,6 +4,9 @@ import { MorseEngine } from './core/MorseEngine.js';
 import { TelegraphStrategy } from './audio/TelegraphStrategy.js';
 import { Retro8BitStrategy } from './audio/Retro8BitStrategy.js';
 import { DisplayView } from './ui/DisplayView.js';
+import { BOARD_NODES, BOARD_EDGES } from './ui/BoardLayout.js';
+import { BoardBuilder } from './ui/BoardBuilder.js';
+import { BoardView } from './ui/BoardView.js';
 
 const bus = new EventBus();
 const engine = new MorseEngine(bus, MORSE_TREE, {
@@ -16,6 +19,10 @@ new DisplayView(bus, {
 	candidateEl: document.querySelector('#candidate-display'),
 	decodedEl: document.querySelector('#decoded-display'),
 });
+
+const boardContainer = document.querySelector('#board-container');
+const { nodeElements, edgeElements } = new BoardBuilder(BOARD_NODES, BOARD_EDGES).build(boardContainer);
+new BoardView(bus, nodeElements, edgeElements);
 
 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 const audioContext = new AudioContextClass();
@@ -31,7 +38,7 @@ const soundSelect = document.querySelector('#sound-select');
 soundSelect.addEventListener('change', () => {
 	currentAudio.stop();
 	currentAudio = strategies[soundSelect.value] ?? strategies.telegraph;
-	engine.cancelPress();
+    engine.cancelPress?.();
 	soundSelect.blur();
 });
 
@@ -52,8 +59,8 @@ bus.on('LETTER_COMMITTED', ({ char, path }) => {
 });
 
 window.addEventListener('blur', () => {
-	engine.cancelPress();
-	currentAudio.stop();
+    engine.cancelPress?.();
+    currentAudio.stop();
 });
 
 window.addEventListener('keydown', (e) => {

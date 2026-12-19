@@ -1,0 +1,126 @@
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: #f5efe6;
+	color: #1f1b18;
+	font-family: system-ui, sans-serif;
+}
+
+.app-shell {
+	max-width: 960px;
+	margin: 1.5rem auto;
+	padding: 0 1rem;
+	display: grid;
+	grid-template-columns: minmax(260px, 1fr) minmax(300px, 520px);
+	gap: 1.5rem;
+	align-items: start;
+}
+
+.hud-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+	padding: 1.25rem;
+	border: 1px solid #d6c7b2;
+	border-radius: 12px;
+	background: #faf6f0;
+}
+
+.hud-panel h1 {
+	margin: 0;
+	font-size: 1.25rem;
+}
+
+.hud-panel p {
+	margin: 0;
+}
+
+.control-row {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.readout {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
+	padding-top: 0.5rem;
+	border-top: 1px solid #e2d6c5;
+}
+
+.board-container {
+	width: 100%;
+}
+
+.morse-board-svg {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+
+.board-frame {
+	fill: #1b1714;
+	stroke: #c79a6b;
+	stroke-width: 5;
+}
+
+.board-title {
+	fill: #d8b48a;
+	font: 700 26px/1 system-ui, sans-serif;
+	letter-spacing: 3px;
+}
+
+.board-edge {
+	fill: none;
+	stroke: #8d735b;
+	stroke-width: 2.5;
+	transition: stroke 120ms ease;
+}
+
+.board-edge.is-active {
+	stroke: #4dff7a;
+	stroke-width: 3.5;
+}
+
+.node-shape {
+	fill: #252b22;
+	stroke: #c79a6b;
+	stroke-width: 2.5;
+	transition: fill 120ms ease, filter 120ms ease;
+}
+
+.node-label {
+	fill: #d8b48a;
+	font: 600 14px/1 system-ui, sans-serif;
+	/* text-anchor: middle; */
+}
+
+/* Raiz ligada em amarelo sólido (sem oscilar) */
+.board-node--triangle.is-root-active .node-shape,
+.board-node--triangle.is-blink .node-shape {
+	fill: #ffd400;
+	stroke: #fff3a1;
+	filter: drop-shadow(0 0 10px rgba(255, 212, 0, 0.9));
+}
+
+/* Caminho e nó candidato ligados em verde sólido (sem oscilar) */
+.board-node.is-trail .node-shape {
+	fill: #1d8f3c;
+	stroke: #7dff9e;
+}
+
+.board-node.is-candidate .node-shape {
+	fill: #22ff55;
+	stroke: #d7ffe0;
+	filter: drop-shadow(0 0 12px rgba(34, 255, 85, 0.95));
+}
+
+@media (max-width: 760px) {
+	.app-shell {
+		grid-template-columns: 1fr;
+	}
+}
