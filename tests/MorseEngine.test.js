@@ -21,6 +21,7 @@ function createHarness(t, config = {}) {
 
     const events = [];
     bus.on('SIGNAL_START', () => events.push({ type: 'SIGNAL_START' }));
+    bus.on('SIGNAL_END', (payload) => events.push({ type: 'SIGNAL_END', ...payload }));
     bus.on('NODE_CHANGED', (payload) => events.push({ type: 'NODE_CHANGED', ...payload }));
     bus.on('LETTER_COMMITTED', (payload) => events.push({ type: 'LETTER_COMMITTED', ...payload }));
     bus.on('TREE_RESET', () => events.push({ type: 'TREE_RESET' }));
@@ -94,7 +95,7 @@ test('cancels the pause timer if a new tap comes before the limit', (t) => {
 test('marks invalid path and returns (null) after the pause', (t) => {
     const { events, advance, tap } = createHarness(t);
 
-    // H is .... (4 dots); o 5th goes out of the tree
+    // H is .... (4 dots); 5th goes out of the tree
     for (let i = 0; i < 5; i += 1) {
         tap(50);
     }
@@ -105,4 +106,19 @@ test('marks invalid path and returns (null) after the pause', (t) => {
     advance(800);
     const committed = events.filter((e) => e.type === 'LETTER_COMMITTED').at(-1);
     assert.equal(committed.char, null);
+});
+
+test('cancels an active press cleanly and keeps existing path timer', (t) => {
+    const { engine, events, advance, tap } = createHarness(t);
+
+    tap(60); // E in path
+    engine.press();
+    advance(50);
+    engine.cancelPress();
+
+    assert.ok(events.some((e) => e.type === 'SIGNAL_END' && e.cancelled === true));
+
+    advance(800);
+    const committed = events.filter((e) => e.type === 'LETTER_COMMITTED');
+    assert.deepEqual(committed, [{ type: 'LETTER_COMMITTED', char: 'E', path: ['dot'] }]);
 });

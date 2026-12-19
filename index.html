@@ -7,6 +7,19 @@
     </head>
     <body>
         <p>Hold <strong>Space</strong> to test. Open the browser console (F12).</p>
-        <script type="module" src="./src/main.js"></script>
-    </body>
+
+        <label for="sound-select">Sound:</label>
+		<select id="sound-select">
+			<option value="telegraph">Telegraph</option>
+			<option value="retro">8-bit</option>
+		</select>
+
+		<div>
+			<p>Path: <span id="path-display">—</span></p>
+			<p>Candidate: <span id="candidate-display">root</span></p>
+			<p>Decoded: <span id="decoded-display"></span></p>
+		</div>
+
+		<script type="module" src="./src/main.js"></script>
+	</body>
 </html>
