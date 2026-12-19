@@ -1,6 +1,7 @@
 class EngineState {
     press() {}
     release() {}
+    cancel() {}
     onGapTimeout() {}
 }
 
@@ -33,6 +34,18 @@ class PressingState extends EngineState {
 
         this.engine.setState(this.engine.states.waitingGap);
         this.engine.scheduleGapTimer();
+    }
+
+    cancel() {
+		this.engine.pressStart = null;
+		this.engine.bus.emit('SIGNAL_END', { cancelled: true });
+
+		if (this.engine.path.length > 0) {
+			this.engine.setState(this.engine.states.waitingGap);
+			this.engine.scheduleGapTimer();
+		} else {
+			this.engine.setState(this.engine.states.idle);
+		}
     }
 }
 
@@ -87,6 +100,10 @@ export class MorseEngine {
 
     release() {
         this.state.release();
+    }
+
+	cancelPress() {
+        this.state.cancel();
     }
 
     advanceNode(branch) {
