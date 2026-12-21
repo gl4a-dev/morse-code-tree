@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,28 +7,126 @@
 		<link rel="stylesheet" href="./styles.css" />
 	</head>
 	<body>
-		<main class="app-shell">
-			<section class="hud-panel">
-				<h1>morse-code-tree</h1>
-				<p>Hold <strong>Space</strong> to test. Open the browser console (F12).</p>
+		<div class="app-viewport">
+			<aside class="sidebar-rail" aria-label="Barra lateral de configurações">
+				<button
+					id="drawer-toggle"
+					class="rail-btn"
+					type="button"
+					aria-expanded="false"
+					aria-controls="settings-drawer"
+					title="Configurações"
+				>
+					<span class="rail-icon" aria-hidden="true">☰</span>
+					<span class="rail-label">Config</span>
+				</button>
+			</aside>
 
-				<div class="control-row">
-					<label for="sound-select">Sound:</label>
-					<select id="sound-select">
-						<option value="telegraph">Telegraph</option>
-						<option value="retro">8-bit</option>
-					</select>
+			<main class="workspace">
+				<section class="panel board-panel" aria-label="Árvore de código Morse">
+					<div id="board-container" class="board-container"></div>
+				</section>
+
+				<section class="right-column">
+					<section class="panel display-panel" aria-label="Visor de decodificação">
+						<div class="panel-header">
+							<h2>Display</h2>
+							<button id="clear-decoded-btn" class="ghost-btn" type="button">Limpar</button>
+						</div>
+						<dl class="readout-grid">
+							<div>
+								<dt>Path</dt>
+								<dd id="path-display">—</dd>
+							</div>
+							<div>
+								<dt>Candidate</dt>
+								<dd id="candidate-display">root</dd>
+							</div>
+							<div class="span-2">
+								<dt>Morse</dt>
+								<dd id="morse-display" class="mono">—</dd>
+							</div>
+							<div class="span-2">
+								<dt>Decoded</dt>
+								<dd id="decoded-display" class="decoded-text"></dd>
+							</div>
+						</dl>
+					</section>
+
+					<section class="panel stats-panel" aria-label="Estatísticas">
+						<div class="panel-header">
+							<h2>Estatísticas</h2>
+							<button id="reset-stats-btn" class="ghost-btn" type="button">Zerar</button>
+						</div>
+						<div class="stats-grid">
+							<article class="stat-card">
+								<span class="stat-title">Dot (média / DP)</span>
+								<strong id="stat-dot">—</strong>
+							</article>
+							<article class="stat-card">
+								<span class="stat-title">Dash (média / DP)</span>
+								<strong id="stat-dash">—</strong>
+							</article>
+							<article class="stat-card">
+								<span class="stat-title">Tempo / caractere</span>
+								<strong id="stat-char-time">—</strong>
+							</article>
+							<article class="stat-card">
+								<span class="stat-title">Letras / sinais</span>
+								<strong id="stat-counts">0 / 0</strong>
+							</article>
+						</div>
+					</section>
+				</section>
+			</main>
+
+			<div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+			<nav
+				id="settings-drawer"
+				class="settings-drawer"
+				aria-label="Configurações do brinquedo"
+				aria-hidden="true"
+			>
+				<div class="drawer-header">
+					<h2>Configurações</h2>
+					<button id="drawer-close" class="ghost-btn" type="button" aria-label="Fechar">✕</button>
 				</div>
 
-				<div class="readout">
-					<p>Path: <span id="path-display">—</span></p>
-					<p>Candidate: <span id="candidate-display">root</span></p>
-					<p>Decoded: <span id="decoded-display"></span></p>
-				</div>
-			</section>
+				<div class="drawer-body">
+					<label class="field">
+						<span>Áudio (Strategy)</span>
+						<select id="sound-select">
+							<option value="telegraph">Telegraph</option>
+							<option value="retro">8-bit</option>
+						</select>
+					</label>
 
-			<section id="board-container" class="board-container"></section>
-		</main>
+					<label class="field">
+						<span>Tecla de sinal (code)</span>
+						<div class="key-capture-row">
+							<input id="key-binding-input" type="text" readonly value="Space" />
+							<button id="capture-key-btn" class="secondary-btn" type="button">Mapear</button>
+						</div>
+					</label>
+
+					<label class="field checkbox-field">
+						<input id="pointer-toggle" type="checkbox" checked />
+						<span>Permitir clique/toque na placa</span>
+					</label>
+
+					<label class="field">
+						<span>Limite dot/dash (ms)</span>
+						<input id="dot-max-input" type="number" min="50" max="600" step="10" value="200" />
+					</label>
+
+					<label class="field">
+						<span>Pausa de letra (ms)</span>
+						<input id="letter-gap-input" type="number" min="250" max="2000" step="50" value="800" />
+					</label>
+				</div>
+			</nav>
+		</div>
 
 		<script type="module" src="./src/main.js"></script>
 	</body>
