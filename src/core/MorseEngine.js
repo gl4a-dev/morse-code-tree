@@ -30,7 +30,7 @@ class PressingState extends EngineState {
         this.engine.pressStart = null;
 
         const branch = duration < this.engine.config.dotMaxMs ? 'dot' : 'dash';
-        this.engine.advanceNode(branch);
+        this.engine.advanceNode(branch, duration);
 
         this.engine.setState(this.engine.states.waitingGap);
         this.engine.scheduleGapTimer();
@@ -106,12 +106,13 @@ export class MorseEngine {
         this.state.cancel();
     }
 
-    advanceNode(branch) {
+    advanceNode(branch, durationMs = null) {
         this.path.push(branch);
         this.currentNode = this.currentNode ? this.currentNode[branch] ?? null : null;
 
         this.bus.emit('NODE_CHANGED', {
             branch,
+            durationMs,
             path: [...this.path],
             candidateChar: this.currentNode?.char ?? null,
             isValid: Boolean(this.currentNode),
